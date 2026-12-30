@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { calm } from '../useScroll.js'
 
-const WHAT = '.classes > header, .day, .unset, .flow > *, .lessons > h2, .lessons > p, .game, .topics, .reviews > h2, .notes figure, .join > img, .call, .join form'
+const WHAT = '.wrap > h2, .tiles > *, .batch, .flow .panel, .lessons > .wrap > p, .game, .topics li, .album figure, .notes figure, .join .panel'
 
 // Each block rises gently into place the first time it is scrolled to.
 // Nothing is hidden beforehand, so the page still reads normally if this never runs.

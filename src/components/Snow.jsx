@@ -3,7 +3,7 @@ import { isSnowSeason } from '../data.js'
 import { calm } from '../useScroll.js'
 
 // What the snow settles on, besides the bottom of the screen.
-const PARTS = '.slot, .game, .notes figure, .join > img, .join form'
+const PARTS = '.next, .batch, .game, .notes figure, .join form'
 const STEP = 4 // width of one column of settled snow, in pixels
 const G = 1500 // gravity on a thrown snowball
 

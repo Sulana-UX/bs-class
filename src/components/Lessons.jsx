@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n.jsx'
-import Ink from './Ink.jsx'
+import Icon from './Icon.jsx'
 import { FACES, ROUND } from '../questions.js'
 import { calm } from '../useScroll.js'
 
@@ -68,6 +68,7 @@ export default function Lessons() {
   const share = `https://wa.me/?text=${encodeURIComponent(`${t.quiz.message(score, ROUND)}\n${site}?lang=${lang}#syllabus`)}`
   return (
     <section className="lessons" id="syllabus">
+      <div className="wrap">
       <h2>{t.topicsHead}</h2>
       <p>{t.topicsText}</p>
       <div className="bento">
@@ -101,7 +102,8 @@ export default function Lessons() {
           </div>
           <button className="btn" onClick={roll} disabled={rolling || (q && pick === null)}>{done ? t.quiz.restart : marks.length === ROUND ? t.quiz.result : landed ? t.quiz.again : t.quiz.roll}</button>
         </div>
-        <ul className={q ? 'topics picked' : 'topics'}>{t.topics.map((x, i) => <li key={i} className={topic === i ? 'hit' : ''}><span>{x}{topic === i && <Ink kind="under" now />}</span></li>)}</ul>
+        <ul className={q ? 'topics picked' : 'topics'}>{t.topics.map((x, i) => <li key={i} className={topic === i ? 'hit' : ''}><Icon name={i} />{x}</li>)}</ul>
+      </div>
       </div>
     </section>
   )

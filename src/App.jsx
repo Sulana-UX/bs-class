@@ -1,6 +1,6 @@
 import { LangProvider } from './i18n.jsx'
 import Nav from './components/Nav.jsx'
-import Opening from './components/Opening.jsx'
+import Hero from './components/Hero.jsx'
 import Teacher from './components/Teacher.jsx'
 import Timetable from './components/Timetable.jsx'
 import Classroom from './components/Classroom.jsx'
@@ -17,7 +17,7 @@ export default function App() {
     <LangProvider>
       <Nav />
       <main>
-        <Opening />
+        <Hero />
         <Teacher />
         <Timetable />
         <Classroom />

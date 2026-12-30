@@ -45,7 +45,8 @@ export default function Flow() {
       onPointerEnter={(e) => e.pointerType === 'mouse' && setOn(id)} onFocus={() => setOn(id)} onClick={() => setOn(id)}>{t.flow.parts[id][0]}</button>
   )
   return (
-    <section className="flow">
+    <section className="flow wrap">
+      <div className="panel">
       <h2>{t.flow.head}</h2>
       <p className="intro">{t.flow.text}</p>
       <div className="map" ref={box} onPointerLeave={(e) => e.pointerType === 'mouse' && setOn(null)}>
@@ -69,6 +70,7 @@ export default function Flow() {
           <p>{on ? t.flow.parts[on][1] : t.flow.hint}</p>
         </div>
         <div className="side" role="group" aria-label={t.flow.inside}><h3>{t.flow.inside}</h3>{INSIDE.map(node)}</div>
+      </div>
       </div>
     </section>
   )

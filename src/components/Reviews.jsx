@@ -5,7 +5,7 @@ export default function Reviews() {
   const { t, lang } = useLang()
   if (!reviews.length) return null
   return (
-    <section className="reviews">
+    <section className="reviews wrap">
       <h2>{t.reviews.head}</h2>
       <div className="notes">
         {reviews.map((r, i) => (
