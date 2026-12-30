@@ -34,6 +34,8 @@ main > section { position: relative; z-index: 1; }
 .lang button[aria-pressed=true] { background: var(--ink); color: var(--white); }
 
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.snow { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+
 .opening { height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #56666a; color: var(--white); }
 .opening > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 20%; animation: settle 2.4s cubic-bezier(.2, .7, .2, 1); }
 @keyframes settle { from { transform: scale(1.06); } }

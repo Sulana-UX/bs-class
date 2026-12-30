@@ -48,3 +48,10 @@ const SAMPLES = import.meta.env.DEV ? [
     text: { si: 'පාඩමට පස්සේ පසුගිය ප්‍රශ්නත් කරන නිසා, උත්තරයක් ලියන්න ඕන විදිහ දැන් තේරෙනවා.', en: 'We do past paper questions after the lesson, so now I know how an answer should be written.' } },
 ] : []
 export const reviews = REVIEWS.length ? REVIEWS : SAMPLES
+
+// Snow falls on the site from 1 December to 7 January every year, and stops by itself.
+// To switch it off completely, make this function return false.
+export const isSnowSeason = (now = new Date()) => {
+  const month = now.getMonth() + 1
+  return month === 12 || (month === 1 && now.getDate() <= 7)
+}
