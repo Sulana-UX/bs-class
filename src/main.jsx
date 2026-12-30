@@ -1,4 +1,4 @@
-import '@fontsource-variable/noto-sans-sinhala'
+import '@fontsource-variable/noto-serif-sinhala'
 import '@fontsource-variable/onest'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
