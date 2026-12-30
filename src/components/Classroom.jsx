@@ -30,7 +30,7 @@ export default function Classroom() {
       <div className="stage">
         <img ref={photo} src={img('classroom')} width="2400" height="3200" alt={text.alt.room} />
         <div className="lines">
-          {text.lines.map((l, i) => <p key={i} ref={(el) => { lines.current[i] = el }}>{l}</p>)}
+          {text.lines.map((l, i) => <p key={i} ref={(el) => { lines.current[i] = el }}><span>{l}</span></p>)}
         </div>
       </div>
     </section>

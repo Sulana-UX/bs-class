@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sinhala": "^6.0.0",
+    "@fontsource-variable/yaldevi": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

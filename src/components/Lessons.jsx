@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n.jsx'
+import Ink from './Ink.jsx'
 import { FACES, ROUND } from '../questions.js'
 import { calm } from '../useScroll.js'
 
@@ -100,7 +101,7 @@ export default function Lessons() {
           </div>
           <button className="btn" onClick={roll} disabled={rolling || (q && pick === null)}>{done ? t.quiz.restart : marks.length === ROUND ? t.quiz.result : landed ? t.quiz.again : t.quiz.roll}</button>
         </div>
-        <ul>{t.topics.map((x, i) => <li key={i} className={topic === i ? 'hit' : ''}>{x}</li>)}</ul>
+        <ul className={q ? 'topics picked' : 'topics'}>{t.topics.map((x, i) => <li key={i} className={topic === i ? 'hit' : ''}><span>{x}{topic === i && <Ink kind="under" now />}</span></li>)}</ul>
       </div>
     </section>
   )

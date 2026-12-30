@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react'
 import { isSnowSeason } from '../data.js'
 import { calm } from '../useScroll.js'
 
-// What the snow settles on: parts of the page, and the menu that stays on screen.
-const PARTS = '.title .btn, .sir > img, .passes > *, .side button, .hub, .game, .notes figure, .join > img, .join form'
-const MENU = '.nav > *'
+// What the snow settles on, besides the bottom of the screen.
+const PARTS = '.slot, .game, .notes figure, .join > img, .join form'
 const STEP = 4 // width of one column of settled snow, in pixels
 const G = 1500 // gravity on a thrown snowball
 
@@ -63,7 +62,7 @@ class Drift {
 // Soft snow during the Christmas season. It settles on the page and along the bottom of the screen.
 // The snow lying there gathers into a snowball, which grows as it is rolled and can be thrown.
 export default function Snow() {
-  const sky = useRef(null), onPage = useRef(null), onMenu = useRef(null), ground = useRef(null), hand = useRef(null)
+  const sky = useRef(null), onPage = useRef(null), ground = useRef(null), hand = useRef(null)
   const on = isSnowSeason() && !calm()
 
   useEffect(() => {
@@ -75,7 +74,7 @@ export default function Snow() {
     g.addColorStop(0, '#d9e8f1'); g.addColorStop(.4, '#d9e8f1e6'); g.addColorStop(1, '#d9e8f100')
     f.fillStyle = g; f.fillRect(0, 0, 32, 32)
 
-    let w = 0, h = 0, flakes = [], bits = [], grains = [], drifts = [], floor = null, id = 0, last = 0, grown = 0, waiting = 0, gathered = 0
+    let w = 0, h = 0, bed = 0, flakes = [], bits = [], grains = [], drifts = [], floor = null, id = 0, last = 0, grown = 0, waiting = 0, gathered = 0
     // `mass` is the snow in the ball: 0 is nothing yet, 1 is as big as it gets by itself.
     const ball = { state: 'rest', x: 0, y: 0, vx: 0, vy: 0, r: 23, mass: 0, turn: 0, path: [] }
     const R = () => ball.r * Math.sqrt(ball.mass)
@@ -90,22 +89,23 @@ export default function Snow() {
       const wide = document.documentElement.clientWidth, changed = wide !== w
       w = wide; h = innerHeight
       ball.r = w <= 600 ? 17 : 23
+      const bar = document.querySelector('.nav nav')
+      bed = getComputedStyle(bar).position === 'fixed' ? h - bar.offsetHeight : h // on phones the snow lies on the tab bar
+      ground.current.style.bottom = `${h - bed}px`
       const d = Math.min(devicePixelRatio || 1, 2)
       canvas.width = w * d; canvas.height = h * d; canvas.style.width = `${w}px`
       ctx.setTransform(d, 0, 0, d, 0, 0)
       if (changed) flakes = Array.from({ length: Math.min(110, Math.max(45, Math.round(w * h / 9500))) }, make)
-      const place = (e, fixed) => {
+      const place = (e) => {
         let x = 0, y = 0
-        if (fixed) ({ left: x, top: y } = e.getBoundingClientRect())
-        else for (let n = e; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } // ignores running animations
-        const was = old.get(e), next = { x, y, w: e.offsetWidth, r: radius(e), of: e, fixed }
+        for (let n = e; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } // ignores running animations
+        const was = old.get(e), next = { x, y, w: e.offsetWidth, r: radius(e), of: e }
         if (was && Math.abs(was.x - x) < 1 && Math.abs(was.y - y) < 1 && was.w === next.w) { old.delete(e); return was }
-        const drift = new Drift(next, fixed ? onMenu.current : onPage.current, fixed ? 8 : next.w < 320 ? 10 : 17)
+        const drift = new Drift(next, onPage.current, next.w < 320 ? 10 : 17)
         if (was && was.cols === drift.cols) drift.snow = was.snow
         return drift
       }
-      drifts = [...[...document.querySelectorAll(PARTS)].filter((e) => e.offsetWidth).map((e) => place(e, false)),
-        ...[...document.querySelectorAll(`${MENU}`)].map((e) => place(e, true))]
+      drifts = [...document.querySelectorAll(PARTS)].filter((e) => e.offsetWidth).map((e) => place(e))
       old.forEach((x) => x.el.remove())
       if (!floor || floor.w !== w) {
         floor?.el.remove()
@@ -122,7 +122,7 @@ export default function Snow() {
     }
     // The drift a falling thing passes between two heights on screen, if any.
     const hit = (x, y0, y1) => drifts.find((d) => {
-      const top = d.y - (d.fixed ? 0 : scrollY)
+      const top = d.y - scrollY
       return top > 0 && x > d.x + d.r * .4 && x < d.x + d.w - d.r * .4 && y0 <= top && y1 > top
     })
 
@@ -155,7 +155,7 @@ export default function Snow() {
       if (e.button || ball.state !== 'rest' || e.target.closest('a, button, input, label')) return
       const { clientX: x, clientY: y } = e
       const onBall = ball.mass > .1 && Math.hypot(x - ball.x, y - ball.y) < R() + 12
-      const onSnow = x < w && (y > h - Math.max(14, floor.depth(x)) || ground.current.contains(e.target))
+      const onSnow = x < w && (y > bed - Math.max(14, floor.depth(x)) || ground.current.contains(e.target))
       if (!onBall && !onSnow) return
       e.preventDefault()
       // Started somewhere else in the snow: the old ball falls apart and a new one begins here.
@@ -177,28 +177,28 @@ export default function Snow() {
         ball.vx = (ball.x > w / 2 ? -1 : 1) * w * (.3 + Math.random() * .3); ball.vy = -Math.sqrt(2 * G * h * .6)
       }
       // Let go while still in the snow: it stays there and goes on gathering.
-      const lying = ball.y + R() > h - floor.depth(ball.x) - 6 && ball.vy > -250
+      const lying = ball.y + R() > bed - floor.depth(ball.x) - 6 && ball.vy > -250
       ball.state = lying ? 'rest' : 'fly'
     }
     const moveBall = (dt, now) => {
       if (ball.state === 'rest') {
         if (!ball.x || ball.x > w - ball.r) ball.x = home()
         gather(now)
-        ball.y = h - floor.depth(ball.x) - R() + 6
+        ball.y = bed - floor.depth(ball.x) - R() + 6
       }
       if (ball.state === 'held') {
-        const from = ball.x, r = R(), low = h - r - 3
+        const from = ball.x, r = R(), low = bed - r - 3
         ball.x = Math.max(0, Math.min(w, ball.aim.x)); ball.y = Math.min(ball.aim.y, low)
         const path = Math.abs(ball.x - from)
         ball.turn += (ball.x - from) / Math.max(8, r) * 57
         // Rolled through the snow, it picks up what it passes over and leaves a bare track.
-        if (path > .5 && ball.y + r > h - floor.depth(ball.x) - 8) {
+        if (path > .5 && ball.y + r > bed - floor.depth(ball.x) - 8) {
           for (let d = 0; d <= path; d += 10) {
             const x = from + Math.sign(ball.x - from) * d
             const take = ball.mass < BIGGEST ? -Math.max(0, floor.depth(x) - 4) * .55 : 0
             ball.mass = Math.min(BIGGEST, ball.mass - floor.add(x, Math.max(26, r * 1.5), take) / full() * .55)
           }
-          if (Math.random() < .5) bits.push({ x: ball.x, y: h - floor.depth(ball.x) - 4, vx: (from - ball.x) * 6, vy: -60 - Math.random() * 90, size: 4 + Math.random() * 5, life: .7 })
+          if (Math.random() < .5) bits.push({ x: ball.x, y: bed - floor.depth(ball.x) - 4, vx: (from - ball.x) * 6, vy: -60 - Math.random() * 90, size: 4 + Math.random() * 5, life: .7 })
         }
       }
       if (ball.state === 'fly') {
@@ -207,7 +207,7 @@ export default function Snow() {
         const drift = ball.vy > 0 && hit(ball.x, y0, ball.y + r)
         if (drift) splat(ball.x, ball.y + r, drift)
         else if (ball.x < 0 || ball.x > w) splat(Math.max(4, Math.min(w - 4, ball.x)), ball.y)
-        else if (ball.y + r > h - floor.depth(ball.x)) splat(ball.x, h - floor.depth(ball.x) - 4, floor)
+        else if (ball.y + r > bed - floor.depth(ball.x)) splat(ball.x, bed - floor.depth(ball.x) - 4, floor)
       }
       el.style.zIndex = ball.state === 'rest' ? 6 : 12 // lying in the snow, or in front of everything
       el.style.transform = `translate(${ball.x - 32}px, ${ball.y - 32}px) scale(${R() / 23})`
@@ -230,8 +230,8 @@ export default function Snow() {
           ball.mass = Math.min(1.5, ball.mass + .03); s.y = -20; s.x = Math.random() * w; return
         }
         if (drift) drift.add(x + s.size / 2 - drift.x, 30, 2.4)
-        else if (y1 > h - 12 && seen) floor.add(x, 46, 1.6)
-        if (drift || y1 > h - 12) { s.y = -20; s.x = Math.random() * w; return }
+        else if (y1 > bed - 12 && seen) floor.add(x, 46, 1.6)
+        if (drift || y1 > bed - 12) { s.y = -20; s.x = Math.random() * w; return }
         if (!seen) return
         ctx.globalAlpha = s.alpha
         ctx.drawImage(flake, x, s.y, s.size, s.size)
@@ -248,7 +248,7 @@ export default function Snow() {
         b.x += Math.sign(gap) * step
         if (Math.abs(ball.x - b.x) < Math.max(3, R() * .7)) { ball.mass = Math.min(1.5, ball.mass + .022); return false }
         ctx.globalAlpha = 1
-        ctx.drawImage(flake, b.x - b.size / 2, h - floor.depth(b.x) - b.size * .8 - Math.abs(Math.sin(now / 130 + b.hop)) * 5, b.size, b.size)
+        ctx.drawImage(flake, b.x - b.size / 2, bed - floor.depth(b.x) - b.size * .8 - Math.abs(Math.sin(now / 130 + b.hop)) * 5, b.size, b.size)
         return true
       })
       // Besides the flakes that are seen to land, everything on screen fills up slowly.
@@ -257,7 +257,7 @@ export default function Snow() {
         for (const d of drifts) d.add(Math.random() * d.w, 60, .9)
         for (let i = 0; i < 3; i++) floor.add(Math.random() * w, 90, .8)
       }
-      for (const d of drifts) { const y = d.y - (d.fixed ? 0 : scrollY); if (y > -60 && y < h + 60) d.draw() }
+      for (const d of drifts) { const y = d.y - scrollY; if (y > -60 && y < h + 60) d.draw() }
       floor.draw()
       moveBall(dt, now)
     }
@@ -266,7 +266,6 @@ export default function Snow() {
     measure()
     const watch = new ResizeObserver(later)
     watch.observe(document.getElementById('root'))
-    document.querySelectorAll(MENU).forEach((e) => watch.observe(e))
     document.fonts?.ready.then(() => id && later())
     addEventListener('resize', later)
     addEventListener('pointerdown', down)
@@ -293,7 +292,6 @@ export default function Snow() {
       <div className="settled" ref={onPage} />
       <canvas className="snow" ref={sky} />
       <div className="ground" ref={ground} />
-      <div className="settled menu" ref={onMenu} />
       <div className="ball" ref={hand} />
     </div>
   )
