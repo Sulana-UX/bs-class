@@ -116,8 +116,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .ground { position: fixed; left: 0; bottom: 0; z-index: 7; height: 34px; pointer-events: none; touch-action: none; }
 @media (pointer: coarse) { .ground canvas { pointer-events: auto; touch-action: none; } }
 .ball { position: fixed; top: 0; left: 0; z-index: 12; width: 64px; height: 64px; cursor: grab; touch-action: none; user-select: none; will-change: transform; } .ball:active { cursor: grabbing; }
-.ball::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 20%, #e6f0f6 55%, #b3cad8); box-shadow: 0 2px 7px #17261c4d; pointer-events: none; }
-.ball::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; transform: rotate(var(--turn, 0deg)); pointer-events: none; background: radial-gradient(circle at 24% 60%, #9dbaca3d, transparent 22%), radial-gradient(circle at 68% 26%, #fffc, transparent 20%), radial-gradient(circle at 74% 70%, #9dbaca33, transparent 26%), radial-gradient(circle at 44% 82%, #ffffffb3, transparent 16%); }
+.ball::before { content: ''; position: absolute; inset: 9px 5px 3px 11px; border-radius: 50%; background: radial-gradient(closest-side, #2b45598c 62%, transparent); } .ball canvas { position: absolute; inset: 8px; width: 48px; height: 48px; pointer-events: none; }
 .snowy footer { padding-bottom: 76px; }
 
 
