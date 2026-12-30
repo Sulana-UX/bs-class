@@ -9,7 +9,6 @@ import Gallery from './components/Gallery.jsx'
 import Reviews from './components/Reviews.jsx'
 import Join from './components/Join.jsx'
 import Reveal from './components/Reveal.jsx'
-import Snow from './components/Snow.jsx'
 import Flow from './components/Flow.jsx'
 
 export default function App() {
@@ -28,7 +27,6 @@ export default function App() {
         <Join />
       </main>
       <Reveal />
-      <Snow />
     </LangProvider>
   )
 }

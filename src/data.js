@@ -49,9 +49,15 @@ const SAMPLES = import.meta.env.DEV ? [
 ] : []
 export const reviews = REVIEWS.length ? REVIEWS : SAMPLES
 
-// Snow falls on the site from 1 December to 7 January every year, and stops by itself.
-// To switch it off completely, make this function return false.
-export const isSnowSeason = (now = new Date()) => {
-  const month = now.getMonth() + 1
-  return month === 12 || (month === 1 && now.getDate() <= 7)
+// The New Year look is on from 26 December to 10 January every year, and goes back to normal by itself.
+// To switch it off completely, make this return null. Times are Sri Lanka time.
+export function newYear(now) {
+  const d = new Date(now + COLOMBO), month = d.getUTCMonth(), day = d.getUTCDate(), y = d.getUTCFullYear()
+  if (month === 11 && day >= 26) return { year: y + 1, wait: Date.UTC(y + 1, 0, 1) - COLOMBO - now }
+  if (month === 0 && day <= 10) return { year: y, wait: 0 }
+  return null
 }
+// While developing, ?now=2026-12-31T23:59:50 shows the site as it is at that moment.
+const pretend = import.meta.env.DEV && new URLSearchParams(location.search).get('now')
+const shift = pretend ? Date.parse(`${pretend}+05:30`) - Date.now() : 0
+export const clock = () => Date.now() + shift
